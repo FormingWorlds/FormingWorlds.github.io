@@ -13,20 +13,20 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-col">
-        <Lockup tag="a" href="/" class="foot-lockup" ariaLabel="PROTEUS" themeSwap />
+        <Lockup tag="a" href="/" class="foot-lockup" ariaLabel="PROTEUS framework" themeSwap />
       </div>
       <div class="foot-col">
-        <h6>Navigate</h6>
+        <h2>Navigate</h2>
         {navItems.map((item) => <a href={item.url}>{item.title}</a>)}
       </div>
       <div class="foot-col">
-        <h6>Documentation</h6>
+        <h2>Documentation</h2>
         <a href="https://proteus-framework.org/PROTEUS/" target="_blank" rel="noopener noreferrer">PROTEUS docs</a>
         <a href="/modules">Module overview</a>
         <a href="https://github.com/FormingWorlds/PROTEUS" target="_blank" rel="noopener noreferrer">GitHub repository</a>
       </div>
       <div class="foot-col">
-        <h6>Contact</h6>
+        <h2>Contact</h2>
         <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
         <div style="margin-top: 14px;">
           <Socials />
@@ -40,6 +40,15 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  .foot-col h2 {
+    font-family: var(--pt-font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    color: var(--pt-text-d2);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
   .foot-bottom a { color: var(--pt-text-d2); }
   .foot-bottom a:hover { color: var(--pt-ice); }
 </style>

@@ -204,6 +204,7 @@ const jsonLd = {
 <body>
   <Header />
 
+  <main>
   {titleBlock && title && (
     <div class="page-hero">
       <div class="wrap narrow">
@@ -216,6 +217,7 @@ const jsonLd = {
   <div id="main" class="wrap narrow">
     <slot />
   </div>
+  </main>
 
   <Footer />
   <Fragment set:html={`<script type="module" async src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${cloudflareAnalyticsToken}"}'></script>`} />

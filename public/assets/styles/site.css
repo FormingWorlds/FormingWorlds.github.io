@@ -202,6 +202,7 @@ html { overflow-x: hidden; overflow-x: clip; }
 .page-hero { padding: 72px 0 var(--pt-7); margin-bottom: 28px; }
 .page-hero h1 { font-size: clamp(34px, 6vw, 52px); }
 .page-hero .lede { max-width: 72ch; }
+.page-hero .lede a { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- footer responsiveness + social button ---------- */
 /* The lockup is a link inside a footer column, so it must win over the
