@@ -3,8 +3,8 @@ import Base from '../layouts/Base.astro';
 ---
 <Base title="Page not found" description="Sorry, the page you are looking for does not exist." titleBlock={false}>
   <div class="error-page">
-    <img class="error-glyph only-dark" src="/assets/img/brand/glyph_phase_dark-288.webp" alt="" aria-hidden="true" width="96" height="101" />
-    <img class="error-glyph only-light" src="/assets/img/brand/glyph_phase_light-288.webp" alt="" aria-hidden="true" width="96" height="101" />
+    <picture class="only-dark error-glyph-pic"><source type="image/webp" srcset="/assets/img/brand/glyph_phase_dark-288.webp" /><img class="error-glyph" src="/assets/img/brand/glyph_phase_dark.png" alt="" aria-hidden="true" width="950" height="998" /></picture>
+    <picture class="only-light error-glyph-pic"><source type="image/webp" srcset="/assets/img/brand/glyph_phase_light-288.webp" /><img class="error-glyph" src="/assets/img/brand/glyph_phase_light.png" alt="" aria-hidden="true" width="950" height="998" /></picture>
     <h1 class="title">404</h1>
     <p class="error-lead">We could not find that page.</p>
     <p class="description">The address may be mistyped, or the page may have moved.</p>
@@ -15,8 +15,13 @@ import Base from '../layouts/Base.astro';
     text-align: center;
     padding: 110px 0 60px;
   }
+  .error-glyph-pic {
+    display: block;
+  }
   .error-glyph {
     width: var(--pt-9);
+    height: auto;
+    aspect-ratio: 950 / 998;
     margin: 0 auto var(--pt-6);
   }
   .error-page .title {

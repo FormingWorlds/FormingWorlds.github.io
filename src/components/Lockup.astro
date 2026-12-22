@@ -21,11 +21,15 @@ interface Props {
 const { tag = 'div', class: className = '', ariaLabel, themeSwap = false, href, glyphSize = 'sm' } = Astro.props;
 const Element = tag;
 const gW = glyphSize === 'lg' ? 364 : 134;
-const gH = glyphSize === 'lg' ? 382 : 141;
 const darkSrc = `/assets/img/brand/glyph_phase_dark-${gW}.webp`;
 const lightSrc = `/assets/img/brand/glyph_phase_light-${gW}.webp`;
 ---
 <Element class={`brand-lockup ${className}`.trim()} aria-label={ariaLabel} href={href}>
-  <span class="word">PR{themeSwap ? <><img class="only-dark" src={darkSrc} alt="O" width={gW} height={gH} loading="lazy" /><img class="only-light" src={lightSrc} alt="O" width={gW} height={gH} loading="lazy" /></> : <img src={darkSrc} alt="O" width={gW} height={gH} />}TEUS</span>
+  <span class="word">PR{themeSwap ? <><picture class="only-dark lockup-glyph"><source type="image/webp" srcset={darkSrc} /><img src="/assets/img/brand/glyph_phase_dark.png" alt="O" width="950" height="998" /></picture><picture class="only-light lockup-glyph"><source type="image/webp" srcset={lightSrc} /><img src="/assets/img/brand/glyph_phase_light.png" alt="O" width="950" height="998" /></picture></> : <picture class="lockup-glyph"><source type="image/webp" srcset={darkSrc} /><img src="/assets/img/brand/glyph_phase_dark.png" alt="O" width="950" height="998" /></picture>}TEUS</span>
   <span class="tag">framework</span>
 </Element>
+
+<style>
+  .lockup-glyph { display: inline-flex; align-items: center; }
+  .lockup-glyph img { height: 1.06em; width: auto; aspect-ratio: 950 / 998; }
+</style>

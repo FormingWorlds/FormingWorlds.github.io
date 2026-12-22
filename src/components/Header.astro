@@ -14,8 +14,8 @@ const isDropdownActive = (item) =>
 <header class="site">
   <div class="wrap nav">
     <a href="/" class="nav-logo" aria-label={siteTitle}>
-      <img class="only-dark" src="/assets/img/brand/glyph_phase_dark-90.webp" alt="" width="30" height="32" loading="lazy" />
-      <img class="only-light" src="/assets/img/brand/glyph_phase_light-90.webp" alt="" width="30" height="32" loading="lazy" />
+      <picture class="only-dark nav-glyph"><source type="image/webp" srcset="/assets/img/brand/glyph_phase_dark-90.webp" /><img src="/assets/img/brand/glyph_phase_dark.png" alt="" width="950" height="998" /></picture>
+      <picture class="only-light nav-glyph"><source type="image/webp" srcset="/assets/img/brand/glyph_phase_light-90.webp" /><img src="/assets/img/brand/glyph_phase_light.png" alt="" width="950" height="998" /></picture>
       <b>PROTEUS</b>
     </a>
 
@@ -108,3 +108,8 @@ const isDropdownActive = (item) =>
     });
   })();
 </script>
+
+<style>
+  .nav-glyph { display: flex; align-items: center; }
+  .nav-glyph img { width: 30px; height: auto; aspect-ratio: 950 / 998; }
+</style>
