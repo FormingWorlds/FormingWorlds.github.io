@@ -197,3 +197,43 @@ test('robots.txt names an XML sitemap on proteus-framework.org that exists in di
   expect(fs.existsSync(sitemapPath), `${sitemapPath} missing`).toBe(true);
   expect(fs.readFileSync(sitemapPath, 'utf8').trimStart().startsWith('<?xml')).toBe(true);
 });
+
+test('publications and validation interactive links meet 24px target height', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/publications/', { waitUntil: 'load' });
+  const pubHeights = await page.evaluate(() =>
+    [...document.querySelectorAll('.pub-links a, .pub-abstract summary')].map((el) =>
+      Math.round(el.getBoundingClientRect().height * 10) / 10
+    )
+  );
+  expect(pubHeights.length).toBeGreaterThan(20);
+  expect(pubHeights.filter((h) => h < 24)).toEqual([]);
+
+  await page.goto('/validation/', { waitUntil: 'load' });
+  const valHeights = await page.evaluate(() =>
+    [...document.querySelectorAll('.coverage-table td a')].map((el) =>
+      Math.round(el.getBoundingClientRect().height * 10) / 10
+    )
+  );
+  expect(valHeights.length).toBeGreaterThan(20);
+  expect(valHeights.filter((h) => h < 24)).toEqual([]);
+});
+
+test('pages have main landmark, matching footer lockup label, h2 footer headings, and underlined lede links', async ({ page }) => {
+  for (const route of ['/', '/people/', '/publications/', '/validation/', '/404.html']) {
+    await page.goto(route, { waitUntil: 'load' });
+    const check = await page.evaluate(() => ({
+      mainCount: document.querySelectorAll('main').length,
+      footLabel: document.querySelector('.foot-lockup')?.getAttribute('aria-label') || '',
+      footH6Count: document.querySelectorAll('footer h6').length,
+      footH2Count: document.querySelectorAll('footer h2').length,
+    }));
+    expect(check.mainCount, `main landmark count on ${route}`).toBe(1);
+    expect(check.footLabel, `footer lockup aria-label on ${route}`).toBe('PROTEUS framework');
+    expect(check.footH6Count, `footer h6 count on ${route}`).toBe(0);
+    expect(check.footH2Count, `footer h2 count on ${route}`).toBe(3);
+  }
+  await page.goto('/people/', { waitUntil: 'load' });
+  const ledeDeco = await page.locator('.page-hero .lede a').first().evaluate((el) => getComputedStyle(el).textDecorationLine);
+  expect(ledeDeco).toContain('underline');
+});
