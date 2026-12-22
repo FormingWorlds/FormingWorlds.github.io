@@ -201,37 +201,49 @@ test('robots.txt names an XML sitemap on proteus-framework.org that exists in di
 test('publications and validation interactive links meet 24px target height', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/publications/', { waitUntil: 'load' });
-  const pubHeights = await page.evaluate(() =>
-    [...document.querySelectorAll('.pub-links a, .pub-abstract summary')].map((el) =>
-      Math.round(el.getBoundingClientRect().height * 10) / 10
-    )
+  const pubLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('.pub-links a')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height };
+    })
   );
-  expect(pubHeights.length).toBeGreaterThan(20);
-  expect(pubHeights.filter((h) => h < 24)).toEqual([]);
+  const pubAbstracts = await page.evaluate(() =>
+    [...document.querySelectorAll('.pub-abstract summary')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height };
+    })
+  );
+  expect(pubLinks.length).toBeGreaterThan(15);
+  expect(pubAbstracts.length).toBeGreaterThan(10);
+  expect(pubLinks.filter((x) => x.w < 24 || x.h < 24)).toEqual([]);
+  expect(pubAbstracts.filter((x) => x.w < 24 || x.h < 24)).toEqual([]);
 
   await page.goto('/validation/', { waitUntil: 'load' });
-  const valHeights = await page.evaluate(() =>
-    [...document.querySelectorAll('.coverage-table td a')].map((el) =>
-      Math.round(el.getBoundingClientRect().height * 10) / 10
-    )
+  const valLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('.coverage-table td a')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height };
+    })
   );
-  expect(valHeights.length).toBeGreaterThan(20);
-  expect(valHeights.filter((h) => h < 24)).toEqual([]);
+  expect(valLinks.length).toBeGreaterThan(20);
+  expect(valLinks.filter((x) => x.w < 24 || x.h < 24)).toEqual([]);
 });
 
-test('pages have main landmark, matching footer lockup label, h2 footer headings, and underlined lede links', async ({ page }) => {
+test('pages have main landmark, accessible lockups, contentinfo h2 headings, and underlined lede links', async ({ page }) => {
   for (const route of ['/', '/people/', '/publications/', '/validation/', '/404.html']) {
     await page.goto(route, { waitUntil: 'load' });
-    const check = await page.evaluate(() => ({
-      mainCount: document.querySelectorAll('main').length,
-      footH6Count: document.querySelectorAll('footer h6').length,
-      footH2Count: document.querySelectorAll('footer h2').length,
-    }));
-    expect(check.mainCount, `main landmark count on ${route}`).toBe(1);
-    await expect(page.locator('.foot-lockup')).toHaveAccessibleName('PROTEUS framework');
-    expect(check.footH6Count, `footer h6 count on ${route}`).toBe(0);
-    expect(check.footH2Count, `footer h2 count on ${route}`).toBe(3);
+    await expect(page.getByRole('main')).toHaveCount(1);
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('heading', { level: 2 })).toHaveCount(3);
+    const footLockup = footer.locator('.foot-lockup');
+    await expect(footLockup).toHaveAccessibleName('PROTEUS framework');
+    await expect(footLockup.getByRole('img')).toHaveCount(0);
   }
+  await page.goto('/', { waitUntil: 'load' });
+  const heroLockup = page.locator('.hero-lockup');
+  await expect(heroLockup).toHaveAccessibleName('PROTEUS framework');
+  await expect(heroLockup.getByRole('img')).toHaveCount(0);
+
   await page.goto('/people/', { waitUntil: 'load' });
   const ledeDeco = await page.locator('.page-hero .lede a').first().evaluate((el) => getComputedStyle(el).textDecorationLine);
   expect(ledeDeco).toContain('underline');
