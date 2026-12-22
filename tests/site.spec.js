@@ -224,12 +224,11 @@ test('pages have main landmark, matching footer lockup label, h2 footer headings
     await page.goto(route, { waitUntil: 'load' });
     const check = await page.evaluate(() => ({
       mainCount: document.querySelectorAll('main').length,
-      footLabel: document.querySelector('.foot-lockup')?.getAttribute('aria-label') || '',
       footH6Count: document.querySelectorAll('footer h6').length,
       footH2Count: document.querySelectorAll('footer h2').length,
     }));
     expect(check.mainCount, `main landmark count on ${route}`).toBe(1);
-    expect(check.footLabel, `footer lockup aria-label on ${route}`).toBe('PROTEUS framework');
+    await expect(page.locator('.foot-lockup')).toHaveAccessibleName('PROTEUS framework');
     expect(check.footH6Count, `footer h6 count on ${route}`).toBe(0);
     expect(check.footH2Count, `footer h2 count on ${route}`).toBe(3);
   }
