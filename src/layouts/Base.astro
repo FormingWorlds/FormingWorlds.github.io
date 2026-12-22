@@ -5,7 +5,7 @@
 // #main slot, Footer).
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { favicons, analyticsCode, siteTitle } from '../data/settings.js';
+import { favicons, analyticsCode, cloudflareAnalyticsToken, siteTitle } from '../data/settings.js';
 
 interface Props {
   /** Page title. Rendered as `${title} | PROTEUS Framework` and used for og/twitter titles and the page-hero heading. */
@@ -218,6 +218,7 @@ const jsonLd = {
   </div>
 
   <Footer />
+  <Fragment set:html={`<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${cloudflareAnalyticsToken}"}'></script>`} />
 </body>
 
 </html>
