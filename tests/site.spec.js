@@ -13,113 +13,89 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('glyphs decode immediately in both themes and after switching with delayed images', async ({ page }) => {
+test('glyphs decode and match theme in header, hero, footer, and 404', async ({ page }) => {
   const pngGlyphRequests = [];
   await page.route('**/assets/img/brand/glyph_phase_*.png', (route) => {
     pngGlyphRequests.push(route.request().url());
     return route.continue();
   });
-
-  // Delay WebP glyph responses to prove both theme variants load upfront.
   await page.route('**/assets/img/brand/glyph_phase_*.webp', async (route) => {
     await new Promise((r) => setTimeout(r, 900));
     return route.continue();
   });
 
-  await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/', { waitUntil: 'load' });
-  await page.waitForTimeout(100);
-
-  const checkVisibleGlyphs = async () =>
-    page.evaluate(() => {
-      const header = document.querySelector('.nav-logo picture:not([style*="display: none"]) img');
-      const imgs = [...document.querySelectorAll('.nav-logo img, .foot-lockup img')].filter((el) => {
-        const pic = el.closest('picture') || el;
-        return getComputedStyle(pic).display !== 'none';
-      });
-      return {
-        hasHeader: !!header,
-        items: imgs.map((el) => {
+  const visibleInfo = async (selector) =>
+    page.evaluate((sel) =>
+      [...document.querySelectorAll(sel)]
+        .filter((el) => getComputedStyle(el.closest('picture') || el).display !== 'none')
+        .map((el) => {
           const r = el.getBoundingClientRect();
           return {
             src: el.currentSrc,
+            display: getComputedStyle(el).display,
             nw: el.naturalWidth,
-            nh: el.naturalHeight,
             rw: r.width,
             rh: r.height,
           };
         }),
-      };
-    });
+    selector);
 
-  // Initial light theme: visible header and footer glyphs are decoded.
-  const lightInitial = await checkVisibleGlyphs();
-  expect(lightInitial.items.length).toBe(2);
-  for (const item of lightInitial.items) {
-    expect(item.nw).toBeGreaterThan(0);
-    expect(item.src).toContain('.webp');
-  }
-  const hdr = lightInitial.items[0];
-  expect(Math.abs(hdr.rw / hdr.rh - 950 / 998)).toBeLessThan(0.01);
+  const expectGlyph = (items, expectedVariant, checkRatio = false) => {
+    expect(items.length).toBe(1);
+    const g = items[0];
+    expect(g.display).not.toBe('none');
+    expect(g.rw).toBeGreaterThan(0);
+    expect(g.rh).toBeGreaterThan(0);
+    expect(g.nw).toBeGreaterThan(0);
+    expect(g.src).toContain('.webp');
+    expect(g.src).toContain(expectedVariant);
+    if (checkRatio) expect(Math.abs(g.rw / g.rh - 950 / 998)).toBeLessThan(0.01);
+  };
 
-  // Switch to dark and check within 100 ms: no blank image despite 900 ms delay.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/', { waitUntil: 'load' });
+  await page.waitForTimeout(100);
+  expectGlyph(await visibleInfo('.nav-logo img'), 'glyph_phase_light', true);
+  expectGlyph(await visibleInfo('.hero-lockup img'), 'glyph_phase_dark');
+  expectGlyph(await visibleInfo('.foot-lockup img'), 'glyph_phase_light');
+
   await page.click('.theme-toggle');
   await page.waitForTimeout(100);
-  const afterDark = await checkVisibleGlyphs();
-  expect(afterDark.items.length).toBe(2);
-  for (const item of afterDark.items) {
-    expect(item.nw).toBeGreaterThan(0);
-    expect(item.src).toContain('glyph_phase_dark');
-  }
+  expectGlyph(await visibleInfo('.nav-logo img'), 'glyph_phase_dark', true);
+  expectGlyph(await visibleInfo('.hero-lockup img'), 'glyph_phase_dark');
+  expectGlyph(await visibleInfo('.foot-lockup img'), 'glyph_phase_dark');
 
-  // Switch back to light and check within 100 ms.
   await page.click('.theme-toggle');
   await page.waitForTimeout(100);
-  const afterLight = await checkVisibleGlyphs();
-  expect(afterLight.items.length).toBe(2);
-  for (const item of afterLight.items) {
-    expect(item.nw).toBeGreaterThan(0);
-    expect(item.src).toContain('glyph_phase_light');
-  }
+  expectGlyph(await visibleInfo('.nav-logo img'), 'glyph_phase_light', true);
+  expectGlyph(await visibleInfo('.hero-lockup img'), 'glyph_phase_dark');
+  expectGlyph(await visibleInfo('.foot-lockup img'), 'glyph_phase_light');
 
-  // Check 404 glyph aspect ratio and decoding in both themes.
   await page.goto('/404.html', { waitUntil: 'load' });
-  const check404 = async () =>
-    page.evaluate(() => {
-      const imgs = [...document.querySelectorAll('.error-glyph')].filter((el) => {
-        const pic = el.closest('picture') || el;
-        return getComputedStyle(pic).display !== 'none';
-      });
-      return imgs.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { src: el.currentSrc, nw: el.naturalWidth, rw: r.width, rh: r.height };
-      });
-    });
-
-  const g404Light = await check404();
-  expect(g404Light.length).toBe(1);
-  expect(g404Light[0].nw).toBeGreaterThan(0);
-  expect(Math.abs(g404Light[0].rw / g404Light[0].rh - 950 / 998)).toBeLessThan(0.01);
-
+  expectGlyph(await visibleInfo('.error-glyph'), 'glyph_phase_light', true);
   await page.click('.theme-toggle');
   await page.waitForTimeout(100);
-  const g404Dark = await check404();
-  expect(g404Dark.length).toBe(1);
-  expect(g404Dark[0].nw).toBeGreaterThan(0);
+  expectGlyph(await visibleInfo('.error-glyph'), 'glyph_phase_dark', true);
 
   expect(pngGlyphRequests).toEqual([]);
 });
 
-test('license tables have no overflow and keep 6 column headers at narrow widths', async ({ page }) => {
+test('license tables have no overflow, 3 column headers each, and clean cell names', async ({ page }) => {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Accessibility.enable');
+  const expected = [
+    ['License', 'Type', 'Examples'],
+    ['Asset', 'License', 'What it means'],
+  ];
 
   for (const width of [320, 360, 560, 561]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/license/', { waitUntil: 'load' });
 
-    const layout = await page.evaluate(() => {
-      const tables = [...document.querySelectorAll('table.lic-table')].map((t) => {
+    const layout = await page.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      cw: document.documentElement.clientWidth,
+      tables: [...document.querySelectorAll('table.lic-table')].map((t) => {
         const headers = [...t.querySelectorAll('thead th')].map((th) => ({
           text: th.textContent.trim(),
           scope: th.getAttribute('scope'),
@@ -130,45 +106,70 @@ test('license tables have no overflow and keep 6 column headers at narrow widths
           )
         );
         return { headers, labelsMatch };
-      });
-      return {
-        sw: document.documentElement.scrollWidth,
-        cw: document.documentElement.clientWidth,
-        tables,
-      };
-    });
+      }),
+    }));
 
     expect(layout.sw - layout.cw, `overflow at ${width}px`).toBe(0);
     expect(layout.tables.length).toBe(2);
-    for (const t of layout.tables) {
+    layout.tables.forEach((t, i) => {
       expect(t.labelsMatch, `data-label mismatch at ${width}px`).toBe(true);
-      for (const h of t.headers) expect(h.scope).toBe('col');
-    }
+      expect(t.headers.map((h) => h.text)).toEqual(expected[i]);
+      t.headers.forEach((h) => expect(h.scope).toBe('col'));
+    });
 
     if (width <= 560) {
-      const ax = await cdp.send('Accessibility.getFullAXTree');
-      const colHeaders = ax.nodes.filter((n) => n.role?.value === 'columnheader' && !n.ignored);
-      expect(colHeaders.length, `columnheader count at ${width}px`).toBe(6);
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+      const tables = nodes.filter((n) => n.role?.value === 'table' && !n.ignored);
+      expect(tables.length, `table count at ${width}px`).toBe(2);
+      const subtree = (root) => {
+        const out = [];
+        const queue = [root];
+        while (queue.length) {
+          const cur = queue.shift();
+          out.push(cur);
+          for (const cid of cur.childIds || []) {
+            if (byId.has(cid)) queue.push(byId.get(cid));
+          }
+        }
+        return out;
+      };
+      tables.forEach((tbl, i) => {
+        const sub = subtree(tbl);
+        const cols = sub
+          .filter((n) => n.role?.value === 'columnheader' && !n.ignored)
+          .map((n) => (n.name?.value || '').toUpperCase());
+        expect(cols, `table ${i} headers at ${width}px`).toEqual(expected[i].map((s) => s.toUpperCase()));
+      });
+      const firstCell = subtree(tables[0]).find((n) => n.role?.value === 'cell' && !n.ignored);
+      expect(firstCell?.name?.value, `first body cell at ${width}px`).toBe('Apache 2.0');
     }
   }
 });
 
-test('DOMContentLoaded does not wait for held Cloudflare script and each page has one async script', async ({ page }) => {
+test('DOMContentLoaded fires while Cloudflare script is held and each page has one async script', async ({ page }) => {
   await page.unroute('**/*');
+  let markArrived;
+  let releaseBeacon;
+  let released = false;
+  const beaconArrived = new Promise((r) => { markArrived = r; });
+  const beaconHold = new Promise((r) => { releaseBeacon = () => { released = true; r(); }; });
+
   await page.route('**/*', async (route) => {
     const url = route.request().url();
     if (/googletagmanager\.com|google-analytics\.com/.test(url)) return route.abort();
     if (url.includes('static.cloudflareinsights.com/beacon.min.js')) {
-      await new Promise((r) => setTimeout(r, 3000));
+      markArrived();
+      await beaconHold;
       return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
     }
     return route.continue();
   });
 
-  const t0 = Date.now();
   await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 5000 });
-  const dcl = Date.now() - t0;
-  expect(dcl).toBeLessThan(1000);
+  await beaconArrived;
+  expect(released).toBe(false);
+  releaseBeacon();
 
   const routes = ['/', '/modules/', '/demos/', '/validation/', '/publications/', '/license/', '/people/', '/404.html'];
   for (const r of routes) {
@@ -187,10 +188,12 @@ test('DOMContentLoaded does not wait for held Cloudflare script and each page ha
   }
 });
 
-test('robots.txt names a sitemap file that exists in dist', async () => {
+test('robots.txt names an XML sitemap on proteus-framework.org that exists in dist', async () => {
   const robots = fs.readFileSync(path.resolve('dist/robots.txt'), 'utf8');
-  const match = robots.match(/^Sitemap:\s*https:\/\/[^/]+\/(\S+)/m);
+  const match = robots.match(/^Sitemap:\s*(https:\/\/[^/\s]+)\/(\S+)/m);
   expect(match).not.toBeNull();
-  const sitemapPath = path.resolve('dist', match[1]);
+  expect(match[1]).toBe('https://proteus-framework.org');
+  const sitemapPath = path.resolve('dist', match[2]);
   expect(fs.existsSync(sitemapPath), `${sitemapPath} missing`).toBe(true);
+  expect(fs.readFileSync(sitemapPath, 'utf8').trimStart().startsWith('<?xml')).toBe(true);
 });
