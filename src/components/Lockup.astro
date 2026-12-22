@@ -15,11 +15,17 @@ interface Props {
   themeSwap?: boolean;
   /** Link target when tag is 'a'. */
   href?: string;
+  /** Glyph asset size tier ('sm' for footer, 'lg' for hero). */
+  glyphSize?: 'sm' | 'lg';
 }
-const { tag = 'div', class: className = '', ariaLabel, themeSwap = false, href } = Astro.props;
+const { tag = 'div', class: className = '', ariaLabel, themeSwap = false, href, glyphSize = 'sm' } = Astro.props;
 const Element = tag;
+const gW = glyphSize === 'lg' ? 364 : 134;
+const gH = glyphSize === 'lg' ? 382 : 141;
+const darkSrc = `/assets/img/brand/glyph_phase_dark-${gW}.webp`;
+const lightSrc = `/assets/img/brand/glyph_phase_light-${gW}.webp`;
 ---
 <Element class={`brand-lockup ${className}`.trim()} aria-label={ariaLabel} href={href}>
-  <span class="word">PR{themeSwap ? <><img class="only-dark" src="/assets/img/brand/glyph_phase_dark.png" alt="O" /><img class="only-light" src="/assets/img/brand/glyph_phase_light.png" alt="O" /></> : <img src="/assets/img/brand/glyph_phase_dark.png" alt="O" />}TEUS</span>
+  <span class="word">PR{themeSwap ? <><img class="only-dark" src={darkSrc} alt="O" width={gW} height={gH} /><img class="only-light" src={lightSrc} alt="O" width={gW} height={gH} /></> : <img src={darkSrc} alt="O" width={gW} height={gH} />}TEUS</span>
   <span class="tag">framework</span>
 </Element>
