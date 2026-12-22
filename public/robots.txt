@@ -4,4 +4,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://proteus-framework.org/sitemap.xml
+Sitemap: https://proteus-framework.org/sitemap-index.xml

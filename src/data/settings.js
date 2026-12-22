@@ -6,8 +6,8 @@ export const siteTitle = 'PROTEUS Framework';
 // Phase-glyph favicons: the `light` file suits a light browser chrome, the
 // `dark` file a dark one; Base.astro swaps them on prefers-color-scheme.
 export const favicons = {
-  light: '/assets/img/brand/favicon-light.png',
-  dark: '/assets/img/brand/favicon.png',
+  light: '/assets/img/brand/favicon-light-64.png',
+  dark: '/assets/img/brand/favicon-64.png',
 };
 
 export const contactEmail = 'dev@proteus-framework.org';
@@ -61,3 +61,5 @@ export const socialSettings = {
 
 export const analyticsCode =
   '<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZCDRX6PC62"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-ZCDRX6PC62");</script>';
+
+export const cloudflareAnalyticsToken = '190f9c6686104e63976f71fd72d84ce2';

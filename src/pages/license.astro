@@ -82,13 +82,13 @@ Representative examples across the ecosystem:</p>
 
 <table class="lic-table">
   <thead>
-    <tr><th>License</th><th>Type</th><th>Examples</th></tr>
+    <tr><th scope="col">License</th><th scope="col">Type</th><th scope="col">Examples</th></tr>
   </thead>
   <tbody>
-    <tr><td>Apache 2.0</td><td>Permissive (with patent grant)</td><td>PROTEUS, AGNI, CALLIOPE, JANUS, ZEPHYRUS, Zalmoxis, Morrigan, Aragog</td></tr>
-    <tr><td>MIT</td><td>Permissive</td><td>MORS</td></tr>
-    <tr><td>BSD 3-Clause</td><td>Permissive</td><td>SOCRATES</td></tr>
-    <tr><td>GPL-3.0</td><td>Strong copyleft</td><td>VULCAN, FastChem, atmodeller, SPIDER</td></tr>
+    <tr><td data-label="License">Apache 2.0</td><td data-label="Type">Permissive (with patent grant)</td><td data-label="Examples">PROTEUS, AGNI, CALLIOPE, JANUS, ZEPHYRUS, Zalmoxis, Morrigan, Aragog</td></tr>
+    <tr><td data-label="License">MIT</td><td data-label="Type">Permissive</td><td data-label="Examples">MORS</td></tr>
+    <tr><td data-label="License">BSD 3-Clause</td><td data-label="Type">Permissive</td><td data-label="Examples">SOCRATES</td></tr>
+    <tr><td data-label="License">GPL-3.0</td><td data-label="Type">Strong copyleft</td><td data-label="Examples">VULCAN, FastChem, atmodeller, SPIDER</td></tr>
   </tbody>
 </table>
 
@@ -159,12 +159,12 @@ A <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="no
 
 <table class="lic-table">
   <thead>
-    <tr><th>Asset</th><th>License</th><th>What it means</th></tr>
+    <tr><th scope="col">Asset</th><th scope="col">License</th><th scope="col">What it means</th></tr>
   </thead>
   <tbody>
-    <tr><td>Documentation, website text, figures</td><td>CC BY 4.0</td><td>Free to reuse and adapt with attribution. Many open access journals publish under the same CC BY terms, so a figure can move between our pages and the published literature, with attribution travelling alongside it. It plays the same role for content that our permissive license plays for code.</td></tr>
-    <tr><td>Lookup tables and reference data</td><td>CC0 1.0</td><td>Dedicated to the public domain as far as the law allows, so combined datasets need not carry a growing list of required credits. Citation follows the norms science already uses, supported by our credit guidance. Several major data repositories require or default to CC0 (Dryad requires it; figshare and Dataverse default to it), and funders such as Horizon Europe accept it for deposited data.</td></tr>
-    <tr><td>Logos and brand marks</td><td>Reserved</td><td>Not openly licensed. We do not want forks or unrelated products shipping under the project's visual identity, which established projects guard through trademark policy. We hold no registered trademarks, so instead of a formal policy we keep the artwork under reserved copyright with a short usage note.</td></tr>
+    <tr><td data-label="Asset">Documentation, website text, figures</td><td data-label="License">CC BY 4.0</td><td data-label="What it means">Free to reuse and adapt with attribution. Many open access journals publish under the same CC BY terms, so a figure can move between our pages and the published literature, with attribution travelling alongside it. It plays the same role for content that our permissive license plays for code.</td></tr>
+    <tr><td data-label="Asset">Lookup tables and reference data</td><td data-label="License">CC0 1.0</td><td data-label="What it means">Dedicated to the public domain as far as the law allows, so combined datasets need not carry a growing list of required credits. Citation follows the norms science already uses, supported by our credit guidance. Several major data repositories require or default to CC0 (Dryad requires it; figshare and Dataverse default to it), and funders such as Horizon Europe accept it for deposited data.</td></tr>
+    <tr><td data-label="Asset">Logos and brand marks</td><td data-label="License">Reserved</td><td data-label="What it means">Not openly licensed. We do not want forks or unrelated products shipping under the project's visual identity, which established projects guard through trademark policy. We hold no registered trademarks, so instead of a formal policy we keep the artwork under reserved copyright with a short usage note.</td></tr>
   </tbody>
 </table>
 
@@ -227,5 +227,48 @@ If you maintain a code we depend on, are considering using PROTEUS in your own w
      figures"), so they wrap rather than forcing the table wider than a phone
      viewport. */
   .lic-table td:first-child { font-weight: 700; color: var(--pt-text-d); }
+  @media (max-width: 560px) {
+    table.lic-table,
+    .lic-table tbody,
+    .lic-table tr,
+    .lic-table td {
+      display: block;
+      width: 100%;
+    }
+    .lic-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .lic-table tr {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--pt-line-d);
+    }
+    .lic-table tbody tr:hover { background: transparent; }
+    .lic-table td {
+      padding: 0.2rem 0;
+      border-bottom: 0;
+      overflow-wrap: break-word;
+    }
+    .lic-table td::before {
+      content: attr(data-label);
+      content: attr(data-label) / "";
+      display: block;
+      font-family: var(--pt-font-mono);
+      font-weight: 500;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pt-text-d2);
+      margin-bottom: 0.1rem;
+    }
+  }
 </style>
 </Base>
