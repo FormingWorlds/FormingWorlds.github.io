@@ -197,3 +197,54 @@ test('robots.txt names an XML sitemap on proteus-framework.org that exists in di
   expect(fs.existsSync(sitemapPath), `${sitemapPath} missing`).toBe(true);
   expect(fs.readFileSync(sitemapPath, 'utf8').trimStart().startsWith('<?xml')).toBe(true);
 });
+
+test('publications and validation interactive links meet 24px target height', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/publications/', { waitUntil: 'load' });
+  const pubLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('.pub-links a')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height };
+    })
+  );
+  const pubAbstracts = await page.evaluate(() =>
+    [...document.querySelectorAll('.pub-abstract summary')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height };
+    })
+  );
+  expect(pubLinks.length).toBeGreaterThan(15);
+  expect(pubAbstracts.length).toBeGreaterThan(10);
+  expect(pubLinks.filter((x) => x.w < 24 || x.h < 24)).toEqual([]);
+  expect(pubAbstracts.filter((x) => x.w < 24 || x.h < 24)).toEqual([]);
+
+  await page.goto('/validation/', { waitUntil: 'load' });
+  const valLinks = await page.evaluate(() =>
+    [...document.querySelectorAll('.coverage-table td a')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height };
+    })
+  );
+  expect(valLinks.length).toBeGreaterThan(20);
+  expect(valLinks.filter((x) => x.w < 24 || x.h < 24)).toEqual([]);
+});
+
+test('pages have main landmark, accessible lockups, contentinfo h2 headings, and underlined lede links', async ({ page }) => {
+  for (const route of ['/', '/people/', '/publications/', '/validation/', '/404.html']) {
+    await page.goto(route, { waitUntil: 'load' });
+    await expect(page.getByRole('main')).toHaveCount(1);
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('heading', { level: 2 })).toHaveCount(3);
+    const footLockup = footer.locator('.foot-lockup');
+    await expect(footLockup).toHaveAccessibleName('PROTEUS framework');
+    await expect(footLockup.getByRole('img')).toHaveCount(0);
+  }
+  await page.goto('/', { waitUntil: 'load' });
+  const heroLockup = page.locator('.hero-lockup');
+  await expect(heroLockup).toHaveAccessibleName('PROTEUS framework');
+  await expect(heroLockup.getByRole('img')).toHaveCount(0);
+
+  await page.goto('/people/', { waitUntil: 'load' });
+  const ledeDeco = await page.locator('.page-hero .lede a').first().evaluate((el) => getComputedStyle(el).textDecorationLine);
+  expect(ledeDeco).toContain('underline');
+});
