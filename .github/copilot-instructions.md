@@ -33,7 +33,7 @@ Every push to `main` triggers the build-and-deploy workflow, which publishes `di
 
 ## Adding a publication
 
-Publications are a static list in `src/pages/publications.astro`, newest first. Add a new entry at the top of the list using this structure:
+Publications are a static list in `src/pages/publications.astro`, newest first. Add a new entry at the top of "Preprints" or "Published"; the "Method paper" section holds only the main paper on the code. Use this structure:
 
 ```html
 <div class="pub-entry">
