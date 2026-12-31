@@ -21,7 +21,7 @@
     "@playwright/test": "^1.66.1",
     "astro": "^7.4.2",
     "badge-maker": "^6.0.0",
-    "simple-icons": "^16.41.0",
+    "simple-icons": "^16.42.0",
     "yaml": "^2.9.0"
   },
   "engines": {
